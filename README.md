@@ -55,3 +55,9 @@ SANCHO_MCP_URL=https://app.sanchocmo.ai/api/mcp/sancho SANCHO_MCP_TOKEN=... npm 
 ```
 
 Solo baja los agentes cuyo `packageHash` cambió, verifica cada fichero por sha256 y sube la versión del plugin. Luego se hace commit aquí. `npm run plugin:check -- --out ../sancho-agents` comprueba sin red que el plugin coincide con sus paquetes.
+
+## Licencia
+
+[Sustainable Use License 1.0](LICENSE.md). Es código disponible, no open source.
+
+Puedes usar, modificar y distribuir estos agentes gratis para el uso interno de tu empresa o para uso personal. Ofrecerlos a terceros como servicio alojado o gestionado requiere un acuerdo aparte con Growth4U.
