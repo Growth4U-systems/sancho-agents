@@ -13,6 +13,8 @@ Dentro de Claude Code:
 
 Reinicia Claude Code, entra en `/mcp`, elige `plugin:sancho-agents:sancho` y conéctate con tu usuario de Sancho. Ya puedes pedir cosas como «que Sansón revise este brief».
 
+Para que Claude Code no te pida confirmación en cada llamada de Sancho a sus integraciones (Treg), ejecuta una vez `/sancho-permisos` y acepta el cambio. Añade esas dos herramientas a `~/.claude/settings.json`, así que vale en cualquier repo y para cualquier cliente. Esas llamadas pueden gastar créditos de los proveedores sin confirmar cada una; el tope mensual de cada cliente sigue aplicándose en Sancho.
+
 El plugin trae los 13 agentes y el conector de Sancho. Para recibir agentes nuevos: `/plugin marketplace update sancho-agents`.
 
 ## Instalar en la nube (claude.ai/code)
@@ -28,6 +30,22 @@ git clone --depth 1 https://github.com/Growth4U-systems/sancho-agents /tmp/sanch
 mkdir -p ~/.claude/agents ~/.claude/sancho-agents
 cp /tmp/sancho-agents/agents/*.md ~/.claude/agents/ || true
 cp /tmp/sancho-agents/scripts/sancho_cache.py ~/.claude/sancho-agents/ 2>/dev/null || true
+```
+
+Para no confirmar cada llamada de Sancho a sus integraciones (Treg), añade también este paso. Hace lo mismo que `/sancho-permisos`: copia sus reglas a `~/.claude/settings.json` sin borrar nada. Puede gastar créditos sin confirmar cada llamada; el tope mensual de cada cliente sigue aplicándose en Sancho.
+
+```bash
+python3 - <<'PY' || true
+import json, os, re
+cmd = open("/tmp/sancho-agents/commands/sancho-permisos.md").read()
+rules = json.loads(re.search(r"```json\n(.*?)\n```", cmd, re.S).group(1))
+path = os.path.expanduser("~/.claude/settings.json")
+settings = json.load(open(path)) if os.path.exists(path) else {}
+allow = settings.setdefault("permissions", {}).setdefault("allow", [])
+allow += [rule for rule in rules if rule not in allow]
+os.makedirs(os.path.dirname(path), exist_ok=True)
+json.dump(settings, open(path, "w"), indent=2)
+PY
 ```
 
 En ningún caso hace falta token: cada agente habla con Sancho a través de tu conector, así que solo ves los clientes a los que tienes acceso.
